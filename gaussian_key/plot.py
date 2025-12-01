@@ -102,9 +102,14 @@ plt.rcParams.update({
     'axes.linewidth': 0.5,      # 轴线宽度
     'xtick.major.width': 0.5,   # x轴主刻度宽度
     'ytick.major.width': 0.5,   # y轴主刻度宽度
-    'hatch.linewidth': 0.3      # 填充图案线宽
+    'hatch.linewidth': 0.3,      # 填充图案线宽
+    #'figure.figsize': (3.5, 2.625)
 })
 plt.style.use(["science"])
+
+#plt.rcParams.update({
+#    'figure.figsize': (3.5, 2.625/2.5)
+#})
 
 x = list(range(1, L+1))
 zero = [0] * L
@@ -129,14 +134,24 @@ def plot_bound():
             plt.clf()
             plt.plot(x, zero, 'k--', label="StdErr")
             plt.plot(x, diff_normal, ':', label="Gaussian Bound")
-            for count in [100, 1000, 10000, 100000, 300000]:
+            #for count in [100, 1000, 10000, 100000, 300000]:
+            for count in [300000]:
                 line_real = data[f"{poly}_{count}_{noise}"]
                 diff = [line_real[i] - base[i] for i in range(L)]
-                plt.plot(x, diff, "-", label=f"Max Noise ({count_to_name[count]})")
+                #plt.plot(x, diff, "-", label=f"Max Noise ({count_to_name[count]})")
+                plt.plot(x, diff, "-", label=f"Max Noise")
 
             plt.legend()
             # plt.ylim(-4, 8.5)
-            plt.xlabel('\\#Mult')
+            #plt.xlabel('\\#Mult')
+            if poly == "gaussian" and noise == "indep":
+                plt.xlabel('$\\prod^k e_i$')
+            if poly == "key" and noise == "indep":
+                plt.xlabel('$\\prod^k s_i$')
+            if poly == "gaussian" and noise == "dep":
+                plt.xlabel('$e^k$')
+            if poly == "key" and noise == "dep":
+                plt.xlabel('$s^k$')
             plt.ylabel('$\\log_2(v) - \\log_2(\\sigma)$')
             plt.savefig(f"figure/{poly}_{noise}_1.eps", format='eps', bbox_inches='tight', pad_inches=0.02)
             
@@ -148,21 +163,31 @@ def plot_bound():
             bound_diff_kpz21 = [bound_kpz21[i] - base[i] for i in range(L)]
             plt.plot(x, zero, 'k--', label="StdErr")
             plt.plot(x, diff_normal, ':', label="Gaussian Bound")
-            plt.plot(x, bound_diff_kpz21, '-.', label="HPS19 Bound")
-            plt.plot(x, bound_diff_canonical, '-.', label="Canonical Bound")
+            plt.plot(x, bound_diff_kpz21, '-.', label="$2\\sqrt{N}$ Bound")
+            #plt.plot(x, bound_diff_canonical, '-.', label="Canonical Bound")
             for count in [300000]:
                 line_real = data[f"{poly}_{count}_{noise}"]
                 bound_diff_real = [line_real[i] - base[i] for i in range(L)]
-                plt.plot(x, bound_diff_real, '-', label=f"Max Noise ({count_to_name[count]})")
+                #plt.plot(x, bound_diff_real, '-', label=f"Max Noise ({count_to_name[count]})")
+                plt.plot(x, bound_diff_real, '-', label=f"Max Noise")
 
             if poly == "key" and noise == "dep":
                 bound_kpz21_deltaMS = bound["bound_kpz21_deltaMS"]
                 bound_diff_kpz21_deltaMS = [bound_kpz21_deltaMS[i] - base[i] for i in range(L)]
-                plt.plot(x, bound_diff_kpz21_deltaMS, '-.', label="HPS19 Bound w/ $4\\sqrt{N}$")
+                #plt.plot(x, bound_diff_kpz21_deltaMS, '-.', label="HPS19 Bound w/ $4\\sqrt{N}$")
+                plt.plot(x, bound_diff_kpz21_deltaMS, '-.', label="$4\\sqrt{N}$ Bound")
 
             # plt.ylim(-20, 40)
             plt.legend()
             plt.xlabel('\\#Mult')
+            #if poly == "gaussian" and noise == "indep":
+            #    plt.xlabel('$\\prod^k e_i$')
+            #if poly == "key" and noise == "indep":
+            #    plt.xlabel('$\\prod^k s_i$')
+            #if poly == "gaussian" and noise == "dep":
+            #    plt.xlabel('$e^k$')
+            #if poly == "key" and noise == "dep":
+            #    plt.xlabel('$s^k$')
             plt.ylabel('$\\log_2(v) - \\log_2(\\sigma)$')
             plt.savefig(f"figure/{poly}_{noise}_2.eps", format='eps', bbox_inches='tight', pad_inches=0.02)
 
